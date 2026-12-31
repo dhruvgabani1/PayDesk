@@ -1,0 +1,88 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>PayDesk | Operations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;font:14px/1.55 "Segoe UI",system-ui;color:#19243b}aside{position:fixed;inset:0 auto 0 0;width:206px;background:#111c32;padding:30px 16px;color:white}strong{font-size:23px;letter-spacing:-1px}strong i{background:#7562ee;padding:2px 9px;border-radius:10px;margin:0 7px;font-style:normal}nav{margin:42px 0}aside a{display:block;color:#c5cde0;padding:12px;border-radius:8px;text-decoration:none;margin:4px 0}aside a:hover,.active{background:#2b3855;color:white}main{margin-left:206px;padding:36px 4%;max-width:1600px}header,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1,h2,p{margin:0}h1{letter-spacing:-1px;font-size:31px}h2{font-size:17px;letter-spacing:-.3px}small,label{font-size:13px;color:#627088}article{padding:22px;border-radius:15px;background:white;border:1px solid #e0e5ee;margin-top:18px;min-width:0}section{display:none}section.show{display:block}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pair{grid-template-columns:1.5fr 1fr}b{display:block;font-size:28px;letter-spacing:-.8px}button,input,select{border:1px solid #d9dfeb;background:white;border-radius:8px;padding:10px 13px;font:inherit;color:inherit;max-width:100%}button{cursor:pointer;color:#5142bc;font-weight:600}button:hover{background:#eeedff}.primary{background:#5748ca;color:white}.primary:hover{background:#4433b1}.pill,mark{background:#e1f6ee;color:#137155;border-radius:16px;padding:5px 10px;font-size:12px;font-weight:600}.warn{background:#fff1db;color:#8d500e}.scroll{overflow:auto}table{width:100%;text-align:left;border-collapse:collapse;margin-top:14px}td,th{padding:13px 10px;border-bottom:1px solid #edf0f6;white-space:nowrap}th{font-size:12px;color:#67748b;background:#f7f9fc}td button{padding:0;border:0;font-family:monospace}#plot{height:155px;display:flex;gap:4px;align-items:end;border-bottom:1px solid #cbd3e1;background:repeating-linear-gradient(0deg,#eef1f6 0 1px,transparent 1px 38px);margin:18px 0 6px}#plot div{flex:1;background:#6156da;border-radius:4px 4px 0 0}.ring{margin:18px auto;width:134px;height:134px;display:grid;place-items:center;border-radius:50%}.ring b{background:white;border-radius:50%;width:106px;line-height:106px;text-align:center;font-size:24px}form{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}label{flex:1;min-width:180px}input{display:block;width:100%;margin-top:4px;color:#19243b}#dialog p,#cases div,#history p{padding:14px;background:#f4f6fb;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}#dialog p:nth-child(odd){background:#ebeaff;margin-left:14%}#error{color:#a23930}#cases button{margin:6px}#find{width:220px}a:focus,button:focus{outline:2px solid #8977fa}button:disabled{opacity:.6}
+@media(max-width:850px){aside{position:static;width:100%;padding:12px}nav{display:flex;margin:10px 0 0;overflow:auto}nav a{white-space:nowrap}aside>a{display:none}main{margin:0;padding:16px}.grid{grid-template-columns:1fr;gap:0}article{padding:16px;margin-top:10px}b{font-size:23px}}
+</style>
+<aside><strong><i>◇</i>PayDesk</strong><nav><a href="#overview">Overview</a><a href="#payments">Stripe events</a><a href="#investigate">Investigations</a><a href="#reviews">Refund reviews</a><a href="#ops">Cases & CSV</a><a href="#metrics">Performance</a></nav><a href="/docs" target="_blank">API reference ↗</a></aside>
+<main><header><div><small>PAYMENT OPERATIONS</small><h1 id=title>Overview</h1></div><span class=pill id=sync>Connecting…</span></header><small>Sandbox only · No funds move</small><p role=alert id=error></p>
+<section id=overview><div class=grid><article>Successful intents · USD<b id=usd>—</b><small>Latest recorded status per ID</small></article><article>Successful events<b id=success>—</b><small>Stripe sandbox</small></article><article>Failed events<b id=failed>—</b><small>Payment attempts</small></article></div>
+<div class="grid pair"><article><div class=flex><h2>Event volume</h2><select id=range aria-label="Time period"><option value=24>Last 24 hours</option><option value=168>Last 7 days</option><option value=0>All loaded</option></select></div><div id=plot></div><div class=flex><small id=start></small><small id=peak></small><small>Now</small></div></article>
+<article><h2>Success rate</h2><div class=ring id=ring><b id=rate></b></div><div class=flex><small>🟢 Succeeded</small><small>🟠 Failed</small></div></article></div><small id=scope></small></section>
+<section id=payments><article><div class=flex><h2>Stripe sandbox events</h2><div class=flex><input placeholder="Search payment IDs" id=find aria-label="Search payment IDs"><select id=filter aria-label="Outcome"><option value="">All outcomes</option><option value="succeeded">Succeeded</option><option value="payment_failed">Failed</option></select></div></div><div class=scroll id=events></div><div class=flex><button id=prev>Previous</button><small id=page></small><button id=next>Next</button></div></article></section>
+<section id=investigate><article><h2>Payment investigation</h2><small>Each question uses the latest recorded status. Earlier messages are shown for reference only.</small><form id=ask><label>Payment ID<input required id=pid maxlength=90 value=demo_5></label><label>Question<input required id=q maxlength=350 value="Was I charged twice?"></label><button class=primary id=send>Investigate</button></form><div id=dialog aria-live=polite></div></article><article><h2>Demo settlement ledger</h2><small>Synthetic transactions only</small><div class=scroll id=ledger></div></article></section>
+<section id=reviews><article><h2>Review a simulated refund</h2><small>Analysts submit requests. Reviewers decide. Decisions are final for each demo payment.</small><form id=submit><select id=demo aria-label="Demo payment"></select><label>Review reason<input id=reason required maxlength=250></label><button class=primary>Send for review</button></form><div id=cases></div></article><article><h2>Decision history</h2><div id=history></div></article></section>
+<section id=ops>
+<article><h2>Support cases</h2><small>Analysts open cases for recorded payments. Reviewers close them.</small>
+<form id=newcase><label>Payment ID<input id=caseid value="demo_5" required></label><select id=topic aria-label="Topic"><option>settlement</option><option>refund</option><option>dispute</option><option>other</option></select><button class=primary>Open case</button></form>
+<div id=casegrid></div><button id=reloadcases>Refresh cases</button></article>
+<article><h2>Settlement file</h2><small>Preview up to 5,000 synthetic rows. Use sample.csv from this folder. Amounts are in cents. No ledger changes.</small><input id=batch type=file accept=".csv"><p id=batchstatus></p><div id=preview></div></article>
+<article><h2>Activity log</h2><div id=activity></div></article></section><section id=metrics><div class=grid><article>Investigations<b id=calls>—</b></article><article>Median response<b id=median>—</b></article><article>95th percentile<b id=p95>—</b></article></div><article><h2>Request monitoring</h2><p id=errors></p><small>Last 100 investigation calls since upgrade, including rule-based replies. Latency includes successful requests only.</small></article><article><h2>AI monitoring</h2><p id=monitor></p></article><article><h2>Webhook queue</h2><p id=queue></p></article></section></main>
+<dialog id="entry" style="border:none;border-radius:16px;padding:32px"><form id="signin"><h2>PayDesk · Sandbox</h2><select id="role" aria-label="Role"><option>analyst</option><option>reviewer</option></select><label>Private code<input type=password id="code" required autocomplete=off></label><button class=primary>Sign in</button><p id="msg" role=alert></p></form></dialog>
+<script>
+const entry=document.getElementById('entry')
+entry.oncancel=e=>e.preventDefault()
+entry.showModal()
+document.getElementById('signin').onsubmit=async e=>{
+ e.preventDefault()
+ const role=document.getElementById('role').value,input=document.getElementById('code')
+ try{
+ let r=await fetch('/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role,password:input.value.trim()})})
+ input.value=''
+ if(!r.ok)throw Error(r.status===429?'Wait a minute before retrying':'Check your role and code')
+ const data=await r.json()
+ entry.close()
+ boot(data.token,role)
+ }catch(err){document.getElementById('msg').textContent=err.message}
+}
+function boot(token,role){
+if(role==='reviewer')document.getElementById('submit').style.display='none'
+
+const $=id=>document.getElementById(id),put=(id,x)=>$(id).textContent=x,el=(tag,x)=>{let a=document.createElement(tag);a.textContent=x;return a},money=x=>x==null?'—':'$'+(x/100).toFixed(2),date=t=>new Date(t*1000).toLocaleString()
+document.querySelector('aside').append(btn(role+' · Sign out',()=>location.reload()))
+function btn(t,fn){let b=el('button',t);b.onclick=fn;return b}
+async function api(path,data){let r=await fetch('/'+path,{method:data?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});if(r.status===401)location.reload();if(!r.ok){let a=await r.json().catch(()=>({}));throw Error(typeof a.detail==='string'?a.detail:'Request failed ('+r.status+')')}return r.json()}
+window.onunhandledrejection=e=>put('error',e.reason.message)
+function route(){let k=location.hash.slice(1),a=Array.from(document.querySelectorAll('nav a'));if(!a.some(x=>x.hash==='#'+k))k='overview';for(let x of a){let yes=x.hash==='#'+k;x.classList.toggle('active',yes);if(yes)put('title',x.textContent)}
+for(let x of document.querySelectorAll('section'))x.classList.toggle('show',x.id===k||k==='overview'&&x.id==='payments');put('error','');window.scrollTo(0,0)}
+async function refreshOps(){
+ const data=await api('tickets')
+ table('casegrid',['Payment','Topic','Status','Action'],data.rows.map(([key,p,t,s])=>[p,t,s,role==='reviewer'&&s==='open'?btn('Close case',async()=>{await api('tickets/'+key+'/close',{});await refreshOps()}):'—']))
+ table('activity',['Time','Role','Action','Reference'],data.audit.map(([stamp,r,a,k])=>[date(stamp/1e9),r,a,k]))
+}
+$('reloadcases').onclick=refreshOps
+if(role==='reviewer')$('newcase').style.display='none'
+$('newcase').onsubmit=async e=>{e.preventDefault();await api('tickets',{payment:$('caseid').value,topic:$('topic').value});await refreshOps()}
+$('batch').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ $('preview').replaceChildren()
+ if(f.size>300000)return put('batchstatus','File exceeds 300 KB')
+ try{const a=await api('preview',{csv_text:await f.text()})
+ put('batchstatus',a.length+' IDs · '+a.filter(x=>x[4]!=='matched').length+' exceptions · Showing first 100')
+ table('preview',['ID','Expected','Received','Rows','Finding'],a.slice(0,100).map(([k,a,b,n,t])=>[k,money(a),money(b),String(n),t]));await refreshOps()
+ }catch(err){put('batchstatus',err.message)}
+}
+window.onhashchange=()=>{route();if(location.hash==='#ops')refreshOps()};window.onhashchange()
+function table(id,heads,rows){let t=el('table',''),h=t.insertRow();heads.forEach(x=>h.append(el('th',x)));for(let row of rows){let r=t.insertRow();row.forEach(x=>r.insertCell().append(x))}$(id).replaceChildren(t);if(!rows.length)$(id).append(el('p','No matching records.'))}
+let all=[],page=0
+function render(){
+let end=Date.now()/1000,h=+$('range').value,start=h?end-h*3600:Math.min(end-60,all.at(-1)?.[2]??end-60),data=all.filter(x=>x[2]>=start),ok=x=>x[3]==='payment_intent.succeeded',bad=x=>x[3]==='payment_intent.payment_failed',n=data.filter(ok).length,f=data.filter(bad).length,p=n+f?Math.round(n*100/(n+f)):0
+put('usd',money([...new Map([...data].reverse().map(x=>[x[0],x])).values()].filter(x=>ok(x)&&x[5]==='usd').reduce((v,x)=>v+x[4],0)));put('success',n);put('failed',f);put('rate',n+f?p+'%':'—');$('ring').style.background=n+f?'conic-gradient(#26aa8a '+p+'%, #f2a74c 0)':'#eee'
+let bins=Array(h===168?7:24).fill(0);for(let x of data)bins[Math.min(bins.length-1,Math.floor((x[2]-start)*bins.length/(end-start)))]++
+let peak=Math.max(...bins);$('plot').replaceChildren(...bins.map((v,i)=>{let d=el('div','');d.style.height=v?100*v/peak+'%':'1px';d.title=date(start+i*(end-start)/bins.length)+' · '+v+' events';return d}))
+put('start',date(start));put('peak','Peak '+peak+' / interval');put('scope','Charts use '+data.length+' events in this period. Table searches the latest '+all.length+' events across all dates.')
+let rows=all.filter(x=>x[0].toLowerCase().includes($('find').value.trim().toLowerCase())&&x[3].endsWith($('filter').value)),pages=Math.max(1,Math.ceil(rows.length/10));page=Math.min(page,pages-1)
+table('events',['Time','Payment intent','Intent amount','Outcome','Snapshot'],rows.slice(page*10,page*10+10).map(x=>{let m=el('mark',ok(x)?'Succeeded':bad(x)?'Failed':x[3]);if(!ok(x))m.className='warn';return [date(x[2]),btn(x[0],()=>inspect(x[0])),x[5]==='usd'?money(x[4]):(x[4]??'—')+' '+(x[5]||'')+' minor units',m,x[1]]}))
+put('page',rows.length+' results · Page '+(page+1)+' of '+pages);$('prev').disabled=!page;$('next').disabled=page>=pages-1}
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};for(let k of ['range','filter','find'])$(k).oninput=()=>{page=0;render()}
+async function poll(){try{let [a,b,c]=await Promise.all(['stripe-feed','health','performance'].map(x=>api(x)));let m=await api('quality');put('monitor',m.flagged+' withheld / '+m.generations+' recent generations (up to 500) · Embedding cache since startup '+(m.cache.hits||0)+' hits, '+(m.cache.misses||0)+' misses · '+Object.entries(m.issues).map(x=>x.join(' ')).join(', '));all=a.rows;render();put('sync',(a.configured?'Webhook configured':'Webhook off')+' · '+new Date().toLocaleTimeString());put('calls',c.calls);for(let k of ['median','p95'])put(k,c[k]==null?'—':(c[k]/1000).toFixed(2)+' s');put('errors',c.errors+' failed requests');put('queue',Object.entries(b.queue).map(([k,v])=>k+' '+v).join(' · ')||'No events yet')}catch(e){put('sync','Offline · Retrying')}finally{setTimeout(poll,5000)}}poll()
+let chats=new Map()
+function draw(){let a=chats.get($('pid').value)||[];$('dialog').replaceChildren(...a.map(x=>el('p',x)))}
+$('pid').oninput=draw
+function inspect(id){location.hash='investigate';$('pid').value=id;$('q').value=id==='demo_5'?'Was I charged twice?':'What is the latest recorded status?';draw();if(!$('send').disabled)$('ask').requestSubmit()}
+$('ask').onsubmit=async e=>{e.preventDefault();let payment=$('pid').value,question=$('q').value,a=chats.get(payment)||[];chats.set(payment,a);a.push(question,'Checking…');draw();$('send').disabled=true;try{let r=await api('ask',{payment,question});a[a.length-1]=r.status+' · '+r.answer+' — '+r.source+' / '+r.mode}catch(err){a[a.length-1]=err.message}finally{$('send').disabled=false;draw()}}
+api('reconcile').then(rows=>table('ledger',['Payment','Expected','Received','Rows','Finding'],rows.map(x=>[x.payment==='unknown'?x.payment:btn(x.payment,()=>inspect(x.payment)),money(x.expected_cents),money(x.received_cents),String(x.rows),x.finding])))
+for(let i=1;i<=7;i++)$('demo').append(el('option','demo_'+i))
+async function review(payment,action,reason='decision'){put('error','');await api('reviews',{payment,action,reason});$('reason').value='';await reviews()}
+$('submit').onsubmit=e=>{e.preventDefault();review($('demo').value,'submit',$('reason').value.trim())}
+async function reviews(){let r=await api('reviews');$('cases').replaceChildren();for(let [id,reason,state] of r.cases){let d=el('div',id+' · '+state+' — '+reason);if(role==='reviewer'&&state==='pending')for(let a of ['approve','decline'])d.append(btn(a,()=>review(id,a)));$('cases').append(d)}$('history').replaceChildren(...r.audit.map(([id,s,t])=>el('p',date(t/1e9)+' · '+id+' · '+s)));if(!r.audit.length)put('history','No reviews yet.')}reviews()
+}</script></html>

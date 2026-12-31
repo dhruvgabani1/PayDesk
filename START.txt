@@ -1,0 +1,16 @@
+PAYDESK    /    WINDOWS
+
+1. Extract the entire ZIP. Keep your previous folder as backup.
+2. Stop any old Connect window with Ctrl+C. Leave Docker Desktop running.
+3. Double-click LaunchAndTest in this folder. Keep that window open.
+   Windows may hide .cmd. The test signs itself in automatically.
+4. The browser may ask you to sign in. You can leave it alone during tests.
+   Watch the terminal for the 120-question evaluation, followed by 10,000 reads.
+   Do not share screenshots of the launch codes or other secrets.
+5. Review Report-*.html, Report-*.json and load-results.json here.
+   Use the HTML dropdowns for human scoring. Save a graded copy before closing.
+
+For the longer run, finish the first one, stop LaunchAndTest with Ctrl+C
+and launch ExtendedTest. It runs 500 cases including the original 120.
+Avoid running two launchers together. No live payments.
+To stop everything, press Ctrl+C in the launcher then open Stop.

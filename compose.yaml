@@ -1,0 +1,71 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-localdemo}
+    volumes: ["payments:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  ollama:
+    image: ollama/ollama
+    volumes: ["models:/root/.ollama"]
+    environment:
+      OLLAMA_MAX_LOADED_MODELS: "${MODEL_SLOTS:-2}"
+      OLLAMA_NUM_PARALLEL: "1"
+  cache:
+    image: redis:7-alpine
+    command: ["redis-server","--maxmemory","64mb","--maxmemory-policy","allkeys-lru","--save",""]
+  worker:
+    build: .
+    command: ["python","worker.py"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:-localdemo}@db:5432/postgres
+  assistant:
+    build: .
+    ports: ["127.0.0.1:8001:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:-localdemo}@db:5432/postgres
+      REDIS_URL: redis://cache:6379/0
+      EXTERNAL_WORKER: "1"
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-}
+      ANALYST_HASH: ${ANALYST_HASH:-}
+      REVIEWER_HASH: ${REVIEWER_HASH:-}
+      SECOND_REVIEW: ${SECOND_REVIEW:-0}
+      PAYDESK_AI: ollama
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  observer:
+    profiles: [monitor]
+    build: .
+    command: ["python","observer.py"]
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:-localdemo}@db:5432/postgres
+  prometheus:
+    profiles: [monitor]
+    image: prom/prometheus:v3.5.0
+    volumes: ["./monitor/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  grafana:
+    profiles: [monitor]
+    image: grafana/grafana:12.3.0
+    ports: ["127.0.0.1:3030:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-}
+    volumes:
+      - ./monitor/provisioning:/etc/grafana/provisioning:ro
+      - ./monitor/boards:/var/lib/grafana/dashboards:ro
+volumes:
+  payments:
+  models:

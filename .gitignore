@@ -1,0 +1,16 @@
+.env*
+*.sqlite*
+.venv/
+__pycache__/
+.git/
+
+progress.*
+Report-*
+/*-results.json
+*.pem
+*.log
+progress-*
+*.tmp
+*.db*
+*.key
+*.env

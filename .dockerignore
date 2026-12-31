@@ -1,0 +1,13 @@
+.env*
+*.sqlite*
+.venv/
+__pycache__/
+.git/
+
+Report-*
+progress.*
+progress-*
+*.mp4
+*.db*
+*.env
+evidence/

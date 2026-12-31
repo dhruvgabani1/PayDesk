@@ -1,0 +1,7 @@
+payment,expected_cents,received_cents
+order_1,1000,1000
+order_2,1250,1250
+order_2,1250,1250
+order_3,2000,1950
+order_4,500,
+order_5,,700

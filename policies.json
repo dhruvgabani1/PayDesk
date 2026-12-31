@@ -1,0 +1,8 @@
+{
+"succeeded":"Payment succeeded. Check the receipt before trying another payment. This status alone does not confirm a refund.",
+"failed":"Payment did not complete. Check the payment method and the latest error before retrying.",
+"action":"Customer authentication is required. Return to checkout to complete it.",
+"refunded":"A refund is recorded in this simulation. The date it will appear at the bank is unknown.",
+"disputed":"A dispute is recorded in this simulation. Route it to the dispute review team.",
+"other":"Review the latest payment status with support before taking action."
+}
