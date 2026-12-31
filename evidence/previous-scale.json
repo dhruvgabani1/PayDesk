@@ -1,0 +1,25 @@
+{
+  "scope": "Synthetic fixtures, SQLite and FastAPI TestClient, no hosted calls or LLM",
+  "seed": 318,
+  "ledger": 100000,
+  "orphan_payouts": 500,
+  "findings": {
+    "unmatched": 2500,
+    "possible duplicate": 2000,
+    "amount mismatch": 2000,
+    "matched": 94000
+  },
+  "times_s": [
+    0.6807,
+    0.4097,
+    0.6046,
+    0.324,
+    0.3394
+  ],
+  "median_s": 0.4097,
+  "signed_unique": 1000,
+  "duplicate_deliveries_ignored": 500,
+  "invalid_signatures_rejected": 100,
+  "live_flag_fixtures_rejected": 100,
+  "processed_once": 1000
+}

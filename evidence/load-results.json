@@ -1,0 +1,63 @@
+{
+  "url": "http://127.0.0.1:34961/",
+  "routes": [
+    "health",
+    "stripe-feed",
+    "reconcile",
+    "performance",
+    "quality"
+  ],
+  "scope": "isolated SQLite",
+  "runs": [
+    {
+      "clients": 1,
+      "requests": 2000,
+      "errors": 0,
+      "examples": [],
+      "successful_rps": 117.34,
+      "p50_ms": 6.55,
+      "p95_ms": 18.01,
+      "p99_ms": 32.77
+    },
+    {
+      "clients": 4,
+      "requests": 2000,
+      "errors": 0,
+      "examples": [],
+      "successful_rps": 130.84,
+      "p50_ms": 26.16,
+      "p95_ms": 60.19,
+      "p99_ms": 93.13
+    },
+    {
+      "clients": 8,
+      "requests": 2000,
+      "errors": 0,
+      "examples": [],
+      "successful_rps": 97.54,
+      "p50_ms": 71.82,
+      "p95_ms": 170.67,
+      "p99_ms": 250.1
+    },
+    {
+      "clients": 16,
+      "requests": 2000,
+      "errors": 0,
+      "examples": [],
+      "successful_rps": 82.8,
+      "p50_ms": 168.41,
+      "p95_ms": 372.85,
+      "p99_ms": 693.56
+    },
+    {
+      "clients": 50,
+      "requests": 2000,
+      "errors": 0,
+      "examples": [],
+      "successful_rps": 114.27,
+      "p50_ms": 343.17,
+      "p95_ms": 775.62,
+      "p99_ms": 1005.42
+    }
+  ]
+}

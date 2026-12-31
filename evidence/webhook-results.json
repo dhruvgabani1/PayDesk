@@ -1,0 +1,9 @@
+{
+  "scope": "Synthetic fixtures, SQLite and FastAPI TestClient, no hosted calls or LLM",
+  "seed": 318,
+  "signed_unique": 10000,
+  "duplicate_deliveries_ignored": 500,
+  "invalid_signatures_rejected": 100,
+  "live_flag_fixtures_rejected": 100,
+  "processed_once": 10000
+}

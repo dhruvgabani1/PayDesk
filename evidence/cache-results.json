@@ -1,0 +1,7 @@
+{
+  "cold_median_ms": 0.7490604999986772,
+  "warm_median_ms": 0.35995249999132284,
+  "misses": 500,
+  "hits": 500,
+  "scope": "Real local Redis. Synthetic 768-number vectors. Excludes model and HTTP latency."
+}
