@@ -1,0 +1,44 @@
+name: PayDesk
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r integrations.txt fakeredis
+      - run: |
+          python checks.py
+          python test_pipeline.py
+          python offline.py
+          python ledger.py
+          python webhooks.py
+          python loadtest.py --fixture
+          docker compose config --quiet
+          docker compose build assistant
+          docker compose up -d --wait db cache
+          docker compose run --rm -T assistant python -c "import app,engine; assert engine.client.ping(); assert app.reconcile()"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-results
+          path: '*-results.json'
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: verify
+    environment: private-demo
+    runs-on: [self-hosted, linux, paydesk]
+    concurrency: paydesk-deploy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash deploy.sh
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          ANALYST_CODE: ${{ secrets.ANALYST_CODE }}
+          REVIEWER_CODE: ${{ secrets.REVIEWER_CODE }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
