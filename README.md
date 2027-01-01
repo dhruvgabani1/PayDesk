@@ -1,14 +1,64 @@
-# PayDesk | Payment investigations
+# PayDesk AI
 
-[Watch the synthetic walkthrough](PayDesk_Demo.mp4) · [Test evidence](evidence/) · [Windows quick start](START.txt) · [Portfolio copy](PROFILE.md)
+**AI-powered payment investigations for support teams.** PayDesk checks payment records, retrieves policy guidance, and routes simulated refund decisions to a human reviewer.
 
-When a customer sees two settlement entries for one purchase, the support team needs to separate what the ledger shows from what remains uncertain. PayDesk checks payment records, retrieves policy guidance, and routes simulated refund decisions to a second role. No real money moves.
+When a customer sees two settlement entries for one purchase, a support agent has to separate what the ledger shows from what is still uncertain. PayDesk answers from recorded facts where it can, uses a local LLM where it can't, and withholds replies that fail its safety checks.
 
-![Dashboard with synthetic events](overview.png)
+> Independent project. It uses Stripe sandbox events and synthetic data only. No real money moves.
+
+**Stack:** Python, FastAPI, PostgreSQL, pgvector, Redis, Ollama (Qwen 2.5 3B), Docker Compose, Stripe webhooks, GitHub Actions, Prometheus, Grafana
+
+![PayDesk dashboard with synthetic events](overview.png)
+
+[Watch the walkthrough](PayDesk_Demo.mp4) · [Test evidence](evidence/) · [Windows quick start](START.txt)
+
+## Key results
+
+| Area | Result | Evidence |
+|---|---|---|
+| Retrieval | Correct topic in the top 2 for 240 of 260 AI-routed questions (92.3%) | [evaluation-500.json](evidence/evaluation-500.json) |
+| Routing | 500 of 500 synthetic cases took the expected route | [evaluation-500.json](evidence/evaluation-500.json) |
+| Response time | 2.95 s median for AI answers, 0.07 s for rule answers | [evaluation-500.json](evidence/evaluation-500.json) |
+| Reconciliation | 1,000,000 synthetic ledger entries in a 3.55 s median | [ledger-results.json](evidence/ledger-results.json) |
+| Webhooks | 10,000 events each processed once, 500 duplicate deliveries ignored | [webhook-results.json](evidence/webhook-results.json) |
+| API load | 10,000 authenticated reads, up to 50 concurrent clients, 0 errors | [load-results.json](evidence/load-results.json) |
+
+The first three rows come from one local run of the full stack with the live model. The last three use isolated synthetic fixtures, described under [Reproduce the isolated tests](#reproduce-the-isolated-tests).
+
+**What these numbers don't show**
+
+- 380 of the 500 cases are wording variants of 38 prompts, so they are not 500 independent questions.
+- Semantic search alone found the right topic in the top 2 for 251 of 260 questions (96.5%), better than the current hybrid re-ranking. Revisiting the re-ranker is the next retrieval improvement.
+- Retrieval and routing scores do not measure answer quality. The generated answers have not been graded by a person yet.
+
+## How it works
+
+```mermaid
+flowchart LR
+    S[Stripe sandbox] -->|signed webhook| A[FastAPI]
+    A -->|insert once by event ID| P[(PostgreSQL inbox)]
+    P --> W[Worker: retries with backoff]
+    W --> P
+    U[Support analyst] -->|question| A
+    A --> R{Can recorded facts answer it?}
+    R -->|yes| F[Rule-based answer]
+    R -->|no| V[pgvector search + TF-IDF re-rank]
+    C[(Redis embedding cache)] --- V
+    V --> L[Local Qwen 2.5 3B]
+    L --> G{Safety checks}
+    G -->|pass| O[Answer with facts]
+    G -->|flagged| H[Withheld for review]
+    U -->|simulated refund request| M[Second-role reviewer]
+```
+
+- **Facts before AI:** status and ledger rules answer first. The model only handles what remains.
+- **Human in the loop:** analysts submit refund requests and only reviewers can approve or decline them.
+- **Safe to replay:** Stripe can deliver an event more than once, so inserts are keyed by event ID.
+- **Guardrails:** replies that claim an action, promise a date or mention an unknown amount are withheld.
 
 ## First run
 
-Use Windows with Docker Desktop running, Python 3.12 with the py launcher, and Stripe CLI already logged into a sandbox. Extract the whole archive to a new folder. Stop older Connect or LaunchAndTest windows with Ctrl+C. Keep the previous files as a backup. Launchers reuse the paydesk Docker volumes and rebuild the policy index.
+Use Windows with Docker Desktop running, Python 3.12 with the py launcher, and Stripe CLI already logged into a sandbox. Clone this repository, or download and extract it, into a new folder. Stop older Connect or LaunchAndTest windows with Ctrl+C. Keep the previous files as a backup. Launchers reuse the paydesk Docker volumes and rebuild the policy index.
 
 Double-click **LaunchAndTest**. The first build and model download can take time. Leave the terminal open. A private code is required for the browser dashboard only. The local test runner signs in automatically, runs the 120-case suite, then issues 10,000 authenticated reads. Avoid testing manually during that run. A login prompt in the browser does not block the tests. Output files appear beside the launcher. Check the report for errors even when the script exits normally.
 
